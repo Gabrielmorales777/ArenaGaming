@@ -1,0 +1,8 @@
+J;66;gabriel;Death;19
+E;44;ORION
+J;67;Demo Pro;demo_pro;18
+J;68;Demo Nova;demo_nova;19
+J;69;Demo Pixel;demo_pixel;20
+J;70;Demo Rex;demo_rex;21
+E;71;Demo Alpha
+E;72;Demo Omega

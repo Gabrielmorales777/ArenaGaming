@@ -1,0 +1,170 @@
+@startuml ArenaGaming
+skinparam classAttributeIconSize 0
+hide empty members
+
+package "consola" {
+  class Main {
+    +main(args: String[]): void
+  }
+  class Consola {
+    -sistema: SistemaTorneos
+    -scanner: Scanner
+    +iniciar(): void
+  }
+}
+
+package "gestor" {
+  class SistemaTorneos {
+    -participantes: ArrayList<Participante>
+    -videojuegos: ArrayList<Videojuego>
+    -torneos: ArrayList<Torneo>
+    +agregarParticipante(participante: Participante): void
+    +agregarVideojuego(videojuego: Videojuego): void
+    +agregarTorneo(torneo: Torneo): void
+    +buscarParticipante(id: int): Participante
+    +buscarVideojuego(id: int): Videojuego
+    +buscarTorneo(id: int): Torneo
+    +generarReporteParticipantes(): String
+    +generarResumen(elemento: Resumible): String
+    +precargarDatosPrueba(): void
+  }
+}
+
+package "persistencia" {
+  class RepositorioArchivo {
+    +guardarParticipantes(participantes: ArrayList<Participante>): void
+    +cargarParticipantes(): ArrayList<Participante>
+  }
+}
+
+package "modelo" {
+  abstract class Participante {
+    -id: int
+    -nombre: String
+    -estadistica: Estadistica
+    +generarResumen(): String
+  }
+  class Jugador {
+    -nickname: String
+    -edad: int
+    +generarResumen(): String
+  }
+  class Equipo {
+    -nombreEquipo: String
+    -integrantes: ArrayList<Jugador>
+    +agregarJugador(jugador: Jugador): void
+    +eliminarJugador(idJugador: int): boolean
+    +cantidadIntegrantes(): int
+    +generarResumen(): String
+  }
+  class Estadistica {
+    -victorias: int
+    -derrotas: int
+    -empates: int
+    -puntos: int
+    +registrarVictoria(puntosObtenidos: int): void
+    +registrarDerrota(puntosObtenidos: int): void
+    +registrarEmpate(puntosObtenidos: int): void
+  }
+  interface Resumible {
+    +generarResumen(): String
+  }
+  class Videojuego {
+    -id: int
+    -nombre: String
+    -genero: String
+    -modalidad: Modalidad
+    -minimoIntegrantes: int
+    -maximoIntegrantes: int
+    +validarParticipante(participante: Participante): boolean
+  }
+  class Torneo {
+    -id: int
+    -nombre: String
+    -videojuego: Videojuego
+    -inscripciones: ArrayList<Inscripcion>
+    -partidas: ArrayList<Partida>
+    -premios: ArrayList<Premio>
+    +inscribirParticipante(idInscripcion: int, participante: Participante): void
+    +crearPartida(partida: Partida): void
+    +registrarResultado(idPartida: int, marcadorA: int, marcadorB: int): void
+    +generarTablaPosiciones(): ArrayList<Participante>
+    +generarResumen(): String
+    +agregarPremio(premio: Premio): void
+    +asignarPremio(idPremio: int, ganador: Participante): void
+  }
+  class Inscripcion {
+    -id: int
+    -participante: Participante
+    -fecha: LocalDate
+  }
+  abstract class Partida {
+    -id: int
+    -participanteA: Participante
+    -participanteB: Participante
+    -marcadorA: int
+    -marcadorB: int
+    -estado: EstadoPartida
+    +registrarResultado(marcadorA: int, marcadorB: int): void
+    +calcularPuntosPara(participante: Participante): int
+    #permiteEmpate(): boolean
+  }
+  class PartidaGrupal {
+    +calcularPuntosPara(participante: Participante): int
+  }
+  class PartidaEliminatoria {
+    +calcularPuntosPara(participante: Participante): int
+  }
+  class Premio {
+    -id: int
+    -descripcion: String
+    -valor: double
+    -asignado: boolean
+    -ganador: Participante
+    +asignarA(ganador: Participante): void
+  }
+  enum Modalidad {
+    INDIVIDUAL
+    EQUIPOS
+  }
+  enum EstadoPartida {
+    PENDIENTE
+    FINALIZADA
+  }
+}
+
+' Herencia
+Participante <|-- Jugador
+Participante <|-- Equipo
+Partida <|-- PartidaGrupal
+Partida <|-- PartidaEliminatoria
+
+' Implementación de interfaz
+Resumible <|.. Jugador
+Resumible <|.. Torneo
+
+' Relaciones del modelo (multiplicidades según las colecciones y atributos)
+Participante "1" --> "1" Estadistica : estadistica
+Equipo "1" --> "0..*" Jugador : integrantes
+Torneo "1" --> "1" Videojuego : videojuego
+Torneo "1" --> "0..*" Inscripcion : inscripciones
+Torneo "1" --> "0..*" Partida : partidas
+Torneo "1" --> "0..*" Premio : premios
+Inscripcion "0..*" --> "1" Participante : participante
+Partida "0..*" --> "1" Participante : participanteA
+Partida "0..*" --> "1" Participante : participanteB
+Premio "0..*" --> "0..1" Participante : ganador
+Videojuego ..> Modalidad
+Partida ..> EstadoPartida
+
+' Capas y dependencias
+Main ..> SistemaTorneos
+Main ..> RepositorioArchivo
+Main ..> Consola
+Consola --> SistemaTorneos
+SistemaTorneos ..> Participante
+SistemaTorneos ..> Videojuego
+SistemaTorneos ..> Torneo
+RepositorioArchivo ..> Participante
+
+@enduml

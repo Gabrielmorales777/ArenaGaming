@@ -1,0 +1,12 @@
+# Archivos compilados
+out/
+out_prueba/
+*.class
+
+# IntelliJ IDEA
+.idea/
+*.iml
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
